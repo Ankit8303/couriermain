@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Animations */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s ease-out forwards;
+}
+
+@keyframes scaleFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scale-fade-in {
+  animation: scaleFadeIn 0.6s ease-out forwards;
+}
+
+/* Global Styles */
+body {
+  @apply bg-white;
+}
+
+/* Override highlight.js default background and padding */
+.hljs {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+

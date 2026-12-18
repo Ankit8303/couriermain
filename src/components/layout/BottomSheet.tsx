@@ -1,0 +1,95 @@
+import { ReactNode, useEffect, useRef, useState } from 'react'
+
+interface BottomSheetProps {
+  open: boolean
+  onClose: () => void
+  children: ReactNode
+}
+
+const BottomSheet = ({ open, onClose, children }: BottomSheetProps) => {
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const [startY, setStartY] = useState<number | null>(null)
+  const [dragY, setDragY] = useState(0)
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (open && sheetRef.current && !sheetRef.current.contains(e.target as Node)) {
+        onClose()
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [open, onClose])
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setStartY(e.touches[0].clientY)
+  }
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (startY !== null) {
+      const currentY = e.touches[0].clientY
+      const deltaY = currentY - startY
+      if (deltaY > 0) setDragY(deltaY)
+    }
+  }
+
+  const handleTouchEnd = () => {
+    if (dragY > 150) onClose()
+    setStartY(null)
+    setDragY(0)
+  }
+
+  return (
+    <div
+      className={`fixed inset-x-0 bottom-0 z-50 sm:hidden transition-transform duration-300 ease-in-out ${
+        open ? 'translate-y-0' : 'translate-y-full'
+      }`}
+      style={{ transform: open ? `translateY(${dragY}px)` : 'translateY(100%)' }}
+    >
+      <div
+        ref={sheetRef}
+        className="bg-gray-900 text-white rounded-t-2xl shadow-lg flex flex-col"
+        style={{ height: '85vh' }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Header */}
+        <div className="relative flex items-center justify-center py-5 px-4">
+          <div className="flex items-center gap-2">
+            <svg
+              className="w-5 h-5 shrink-0"
+              viewBox="0 0 64 64"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect width="64" height="64" rx="14" fill="#ed1c24" />
+              <path
+                d="M35 12L17 35h13l-3 17 20-23H34l1-17z"
+                fill="#ffffff"
+                stroke="#ffffff"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="text-sm font-semibold tracking-wide text-white">
+              Response
+            </span>
+          </div>
+          <button
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-white text-2xl px-3 py-2"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+export default BottomSheet

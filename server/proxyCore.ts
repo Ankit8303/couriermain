@@ -278,7 +278,7 @@ export async function executeProxyRequest(
   }
 
   const validation = await validateTargetUrl(payload.url, options.allowPrivateNetwork);
-  if (!validation.ok) {
+  if (validation.ok === false) {
     return { statusCode: validation.status, body: { error: validation.error } };
   }
 
@@ -440,7 +440,7 @@ export async function handleNodeProxyRequest(
   }
 
   const parsed = await readRequestJson(req);
-  if (!parsed.ok) {
+  if (parsed.ok === false) {
     sendJson(res, parsed.status, { error: parsed.error });
     return;
   }
